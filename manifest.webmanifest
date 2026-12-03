@@ -1,0 +1,10 @@
+{
+  "name": "JEE AI Test",
+  "short_name": "JEE AI Test",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#101827",
+  "description": "AI-powered JEE PDF question bank and mock test app",
+  "icons": []
+}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="AI-powered JEE PDF question bank and mock test app">
+<link rel="manifest" href="manifest.webmanifest">
+<title>JEE AI Test</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--panel2:#19263a;--line:#29384e;--text:#eef4ff;--muted:#a9b8cc;--accent:#78a9ff;--green:#4bd49b;--red:#ff7777;--yellow:#ffd166}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#0b1220,#101b2d);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}button,input,select,textarea{font:inherit}button{border:0;border-radius:12px;padding:12px 15px;background:var(--accent);color:#071326;font-weight:750;cursor:pointer}button.secondary{background:#263750;color:var(--text);border:1px solid var(--line)}button.danger{background:#542b38;color:#ffe7eb}button:disabled{opacity:.45;cursor:not-allowed}input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0d1726;color:var(--text)}label{display:block;color:var(--muted);font-size:13px;margin:10px 0 6px}.app{max-width:850px;margin:auto;padding:18px 15px 55px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 22px}.brand{font-size:19px;font-weight:850;letter-spacing:.3px}.brand span{color:var(--accent)}.pill{border:1px solid var(--line);border-radius:999px;padding:6px 10px;color:var(--muted);font-size:12px}.view{display:none}.view.active{display:block}.hero{padding:23px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(135deg,#1a2b44,#142033);margin-bottom:17px}.hero h1{font-size:27px;line-height:1.13;margin:0 0 8px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.subject{min-height:105px;text-align:left;background:var(--panel);color:var(--text);border:1px solid var(--line);padding:15px}.subject b{display:block;font-size:18px;margin-bottom:7px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:17px;margin:13px 0}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row .fixed{flex:0 0 auto}.stack{display:grid;gap:10px}.small{font-size:12px;color:var(--muted)}.filelist{padding-left:18px;color:var(--muted)}.progress{height:8px;background:#26364c;border-radius:99px;overflow:hidden;margin:12px 0}.progress div{height:100%;width:0;background:var(--green)}.question{font-size:18px;line-height:1.55;white-space:pre-wrap}.option{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:#101b2b}.option input{width:auto;margin-top:4px}.option.selected{border-color:var(--accent);background:#1b2c45}.nav{display:flex;gap:8px;justify-content:space-between;margin-top:17px}.nav button{flex:1}.tag{display:inline-block;padding:4px 8px;border-radius:7px;background:#263750;color:#cfe0ff;font-size:11px;margin:3px}.notice{padding:12px;border-radius:12px;background:#332e1b;color:#ffe7ad;font-size:13px;line-height:1.45}.good{color:var(--green)}.bad{color:var(--red)}.hidden{display:none!important}h2{font-size:21px;margin:10px 0}h3{margin:8px 0}.stat{font-size:25px;font-weight:850}.qitem{border-top:1px solid var(--line);padding:12px 0}.bottom{position:sticky;bottom:0;background:#0b1220ed;padding:10px 0 env(safe-area-inset-bottom);display:flex;gap:8px}.bottom button{flex:1}.timer{font-variant-numeric:tabular-nums;font-weight:850;color:var(--yellow)}a{color:var(--accent)}@media(max-width:540px){.grid{grid-template-columns:1fr}.subject{min-height:72px}.hero h1{font-size:24px}.app{padding:12px 12px 45px}.row.mobile-col{display:grid}.question{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div class="brand">JEE <span>AI TEST</span></div><span class="pill" id="statusPill">Offline-ready shell</span></header>
+
+<section id="home" class="view active">
+ <div class="hero"><h1>Build a test from your PDFs.</h1><p class="muted">Upload question banks, let AI prepare verified questions and an answer key, then attempt your own timed JEE mock.</p><div class="row"><div><div class="stat" id="testCount">0</div><div class="small">Tests completed</div></div><div><div class="stat" id="avgScore">—</div><div class="small">Average score</div></div><div><div class="stat" id="accuracy">—</div><div class="small">Average accuracy</div></div></div></div>
+ <h2>Select a subject</h2><div class="grid">
+ <button class="subject" onclick="openSubject('Maths')"><b>∑ Maths</b><span class="muted">Question banks & tests</span></button>
+ <button class="subject" onclick="openSubject('Physics')"><b>⚡ Physics</b><span class="muted">Question banks & tests</span></button>
+ <button class="subject" onclick="openSubject('Chemistry')"><b>⚗ Chemistry</b><span class="muted">Question banks & tests</span></button>
+ </div>
+ <div class="card"><h3>Recent tests</h3><div id="recentTests" class="muted">No tests yet.</div></div>
+ <div class="card"><h3>AI setup</h3><p class="small">Add a Gemini API key to enable PDF analysis and AI question generation. The key is stored only in this browser on this device.</p><button class="secondary" onclick="show('settings')">Configure AI</button></div>
+</section>
+
+<section id="subject" class="view">
+ <button class="secondary" onclick="show('home')">← Dashboard</button><h2 id="subjectTitle">Physics</h2>
+ <div class="card"><h3>1. Upload question-bank PDFs</h3><p class="small">Select multiple PDFs. Scanned/image PDFs and text PDFs are supported through Gemini's PDF understanding.</p><input id="pdfFiles" type="file" accept="application/pdf,.pdf" multiple><ul id="fileList" class="filelist"></ul><button onclick="analyzePDFs()" id="analyzeBtn">Analyze PDFs with AI</button><div class="progress"><div id="analysisProgress"></div></div><div id="analysisStatus" class="small" aria-live="polite"></div></div>
+ <div class="card"><h3>2. Configure your test</h3>
+  <div class="row mobile-col"><div><label>Number of questions</label><input id="numQ" type="number" min="1" max="100" value="25"></div><div><label>Test duration (minutes)</label><input id="duration" type="number" min="1" max="300" value="60"></div></div>
+  <div class="row mobile-col"><div><label>Test format</label><select id="testMode"><option value="mcq">MCQ (single correct)</option><option value="written">Question-only (self-check)</option><option value="mixed">Mixed MCQ + question-only</option></select></div><div><label>Difficulty</label><select id="difficulty"><option>Balanced</option><option>Easy</option><option>Medium</option><option>Hard</option><option>JEE Advanced</option></select></div></div>
+  <div class="row mobile-col"><div><label>Marks for correct answer</label><input id="positive" type="number" value="4"></div><div><label>Negative marks</label><input id="negative" type="number" value="1"></div></div>
+  <label>Question focus</label><select id="focus"><option value="conceptual and reasoning-based, non-repetitive, high-value questions; avoid trivial formula substitution">Conceptual + reasoning (recommended)</option><option value="balanced mix of conceptual, calculation and application questions">Balanced mix</option><option value="challenging multi-concept and JEE Advanced-style questions">Advanced multi-concept</option><option value="calculation and speed-focused JEE Main questions">JEE Main speed practice</option></select>
+  <button id="prepareBtn" onclick="prepareTest()" disabled>Prepare questions & answer key</button><div id="prepareStatus" class="small"></div>
+ </div>
+ <div class="card"><h3>3. Ready question bank</h3><div id="bankInfo" class="muted">Upload and analyze PDFs to begin.</div><div id="bankQuestions"></div></div>
+</section>
+
+<section id="settings" class="view">
+ <button class="secondary" onclick="show('home')">← Dashboard</button><h2>AI settings</h2>
+ <div class="card"><label>Gemini API key</label><input id="apiKey" type="password" placeholder="Paste your API key"><label>Model</label><input id="modelName" value="gemini-3.8-flash"><p class="notice">Privacy: your key and PDFs are sent from this browser to Google's Gemini API. The key is stored in local browser storage. Do not use this setup on a public/shared device or publish this app with your personal key embedded. Free-tier quotas and data terms may change.</p><button onclick="saveSettings()">Save settings</button><p class="small">Get an API key: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a></p></div>
+ <div class="card"><h3>Local data</h3><p class="small">Test history and generated questions are saved in this browser. Clearing browser data may erase them.</p><button class="danger" onclick="clearData()">Clear app data</button></div>
+</section>
+
+<section id="test" class="view">
+ <div class="row"><button class="secondary fixed" onclick="confirmExit()">← Exit</button><div style="text-align:right"> <span class="timer" id="timer">60:00</span><div class="small" id="testProgress">Question 1 of 25</div></div></div>
+ <div class="progress"><div id="testBar"></div></div>
+ <div class="card"><div id="qTags"></div><div class="question" id="testQuestion"></div><div id="testOptions"></div><div id="writtenHint" class="small hidden">Solve on paper, then mark this question as attempted for your own review.</div><label id="confidenceLabel">Your answer</label><textarea id="writtenAnswer" class="hidden" rows="3" placeholder="Optional working / final answer"></textarea><div id="attemptToggle" class="hidden"><label><input type="checkbox" id="attempted" style="width:auto"> I attempted this question</label></div></div>
+ <div class="nav"><button class="secondary" onclick="moveQuestion(-1)">Previous</button><button class="secondary" onclick="markReview()">Mark for review</button><button onclick="moveQuestion(1)">Next</button></div>
+ <div class="card"><div id="questionGrid" class="row"></div></div>
+ <div class="bottom"><button class="danger" onclick="submitTest()">Submit test</button></div>
+</section>
+
+<section id="results" class="view">
+ <h2>Test result</h2><div class="hero"><div class="small">Your score</div><div class="stat" id="resultScore">0</div><div id="resultSummary" class="muted"></div></div><div class="grid"><div class="card"><div class="stat" id="resultCorrect">0</div><div class="small">Correct</div></div><div class="card"><div class="stat" id="resultWrong">0</div><div class="small">Incorrect</div></div><div class="card"><div class="stat" id="resultSkipped">0</div><div class="small">Unattempted</div></div></div>
+ <div class="card"><h3>Question-wise review</h3><div id="reviewList"></div></div><div class="card"><h3>AI performance analysis</h3><div id="aiAnalysis" class="muted">Analysis pending.</div><button id="analysisBtn" onclick="analyzePerformance()">Analyze my mistakes with AI</button></div><button onclick="show('home')">Back to dashboard</button>
+</section>
+</div>
+<script src="app.js"></script>
+</body></html>
