@@ -24,7 +24,7 @@
  <button class="subject" onclick="openSubject('Chemistry')"><b>⚗ Chemistry</b><span class="muted">Question banks & tests</span></button>
  </div>
  <div class="card"><h3>Recent tests</h3><div id="recentTests" class="muted">No tests yet.</div></div>
- <div class="card"><h3>AI setup</h3><p class="small">Add a Gemini API key to enable PDF analysis and AI question generation. The key is stored only in this browser on this device.</p><button class="secondary" onclick="show('settings')">Configure AI</button></div>
+ <div class="card"><h3>AI setup</h3><p class="small">Choose Gemini or OpenRouter and add the matching API key to enable PDF analysis and AI question generation. The key is stored only in this browser on this device.</p><button class="secondary" onclick="show('settings')">Configure AI</button></div>
 </section>
 
 <section id="subject" class="view">
@@ -42,7 +42,7 @@
 
 <section id="settings" class="view">
  <button class="secondary" onclick="show('home')">← Dashboard</button><h2>AI settings</h2>
- <div class="card"><label>Gemini API key</label><input id="apiKey" type="password" placeholder="Paste your API key"><label>Model</label><input id="modelName" value="gemini-3.8-flash"><p class="notice">Privacy: your key and PDFs are sent from this browser to Google's Gemini API. The key is stored in local browser storage. Do not use this setup on a public/shared device or publish this app with your personal key embedded. Free-tier quotas and data terms may change.</p><button onclick="saveSettings()">Save settings</button><p class="small">Get an API key: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a></p></div>
+ <div class="card"><label>AI provider</label><select id="provider" onchange="providerChanged()"><option value="openrouter">OpenRouter (multiple models)</option><option value="gemini">Google Gemini</option></select><label>API key</label><input id="apiKey" type="password" placeholder="Paste the selected provider API key"><label>Model</label><input id="modelName" value="openrouter/free"><p id="providerHelp" class="small">OpenRouter free router selects an available free model. Availability, rate limits and PDF support vary by model.</p><p class="notice">Privacy: your key and PDF contents are sent from this browser to the selected AI provider. The key is stored in this browser only. Use this only on your own device; never publish your key or share this browser profile. Free quotas, data terms and model availability can change.</p><button onclick="saveSettings()">Save settings</button><p class="small">Get keys: <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">OpenRouter</a> · <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a></p></div>
  <div class="card"><h3>Local data</h3><p class="small">Test history and generated questions are saved in this browser. Clearing browser data may erase them.</p><button class="danger" onclick="clearData()">Clear app data</button></div>
 </section>
 

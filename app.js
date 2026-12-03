@@ -3,26 +3,24 @@ let subject="Physics", filesSelected=[], bank=[], testQuestions=[], current=0, a
 const STORE="jee_ai_test_v1", SETTINGS="jee_ai_settings_v1";
 function loadStore(){try{return JSON.parse(localStorage.getItem(STORE))||{history:[],banks:{}}}catch{return{history:[],banks:{}}}}
 function saveStore(s){localStorage.setItem(STORE,JSON.stringify(s))}
-function settings(){try{return JSON.parse(localStorage.getItem(SETTINGS))||{}}catch{return{}}}
-function saveSettings(){localStorage.setItem(SETTINGS,JSON.stringify({key:$("apiKey").value.trim(),model:$("modelName").value.trim()||"gemini-3.8-flash"}));$("statusPill").textContent="AI configured";alert("Settings saved on this device.");}
-function init(){let s=settings();$("apiKey").value=s.key||"";$("modelName").value=s.model||"gemini-3.8-flash";renderHome();if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});}
+function settings(){try{const x=JSON.parse(localStorage.getItem(SETTINGS));if(!x)return{provider:"openrouter",model:"openrouter/free"};if(!x.provider)x.provider=x.key?"gemini":"openrouter";return x}catch{return{provider:"openrouter",model:"openrouter/free"}}}
+function providerChanged(){const p=$("provider").value;if(p==="openrouter"){$("modelName").value="openrouter/free";$("apiKey").placeholder="Paste OpenRouter API key";$("providerHelp").textContent="OpenRouter free router selects an available free model. Free model availability, rate limits and PDF support vary."}else{$("modelName").value="gemini-3.8-flash";$("apiKey").placeholder="Paste Gemini API key";$("providerHelp").textContent="Gemini API. If a model is overloaded, retry later or switch providers."}}
+function saveSettings(){const provider=$("provider").value;localStorage.setItem(SETTINGS,JSON.stringify({provider,key:$("apiKey").value.trim(),model:$("modelName").value.trim()||(provider==="openrouter"?"openrouter/free":"gemini-3.8-flash")}));$("statusPill").textContent="AI configured";alert("AI settings saved on this device.");}
+function init(){let s=settings();$("provider").value=s.provider||"openrouter";$("apiKey").value=s.key||"";providerChanged();$("modelName").value=s.model||(s.provider==="gemini"?"gemini-3.8-flash":"openrouter/free");renderHome();if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});}
 function show(id){document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));$(id).classList.add("active");if(id==="home")renderHome();}
-function openSubject(s){subject=s; $("subjectTitle").textContent=s;filesSelected=[];bank=loadStore().banks[s]||[];$("pdfFiles").value="";$("fileList").innerHTML="";$("analysisStatus").textContent="";$("analysisProgress").style.width="0";renderBank();show("subject");}
-$("pdfFiles").addEventListener("change",e=>{filesSelected=[...e.target.files].filter(f=>f.type==="application/pdf"||f.name.toLowerCase().endsWith(".pdf"));$("fileList").innerHTML=filesSelected.map(f=>`<li>${esc(f.name)} (${(f.size/1048576).toFixed(1)} MB)</li>`).join("");});
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function getKey(){let k=settings().key;if(!k){alert("Add your Gemini API key in AI settings first.");show("settings");throw Error("Missing API key");}return k}
-async function gemini(parts, instruction, json=true){
- const cfg=settings(), key=getKey(), model=cfg.model||"gemini-3.8-flash";
- const contents=[{role:"user",parts:[...parts,{text:instruction}]}];
- const body={contents,generationConfig:{temperature:0.2,maxOutputTokens:8192}};
- if(json)body.generationConfig.responseMimeType="application/json";
- const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
- const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
- const data=await r.json();if(!r.ok)throw Error(data.error?.message||`Gemini API error ${r.status}`);
- const text=(data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("");
- if(!text)throw Error("AI returned an empty response. Try a smaller PDF or another model.");
- if(!json)return text;
- try{return JSON.parse(text)}catch{let cleaned=text.replace(/^```(?:json)?/i,"").replace(/```$/,"").trim();return JSON.parse(cleaned)}
+function getKey(){let k=settings().key;if(!k){alert("Add your AI provider API key in AI settings first.");show("settings");throw Error("Missing API key");}return k}
+async function gemini(parts,instruction,json=true){
+ const cfg=settings(),key=getKey(),provider=cfg.provider||"gemini",model=cfg.model||(provider==="openrouter"?"openrouter/free":"gemini-3.8-flash");
+ if(provider==="openrouter"){
+  const content=[];
+  for(const p of parts){if(p.inline_data){const mime=p.inline_data.mime_type||"application/pdf";if(mime==="application/pdf")content.push({type:"file",file:{filename:"question-bank.pdf",file_data:`data:${mime};base64,${p.inline_data.data}`}});else content.push({type:"image_url",image_url:{url:`data:${mime};base64,${p.inline_data.data}`}})}else if(p.text)content.push({type:"text",text:p.text})}
+  content.push({type:"text",text:instruction+(json?"\nReturn valid JSON only, without Markdown fences.":"")});
+  const response=await fetch("https://openrouter.ai/api/v1/chat/completions",{method:"POST",headers:{"Authorization":`Bearer ${key}`,"Content-Type":"application/json","HTTP-Referer":location.href,"X-Title":"JEE AI Test"},body:JSON.stringify({model,messages:[{role:"user",content}],temperature:0.2,max_tokens:8192})});
+  let data={};try{data=await response.json()}catch{}if(!response.ok){const msg=data.error?.message||`OpenRouter API error ${response.status}`;if(response.status===400||response.status===413)throw Error(msg+". This model/provider may not accept PDF files, or the PDF may be too large. Try a PDF-capable model or use Gemini for PDF extraction.");throw Error(msg)}
+  let output=data.choices?.[0]?.message?.content;if(Array.isArray(output))output=output.map(x=>x.text||"").join("\n");if(typeof output!=="string"||!output.trim())throw Error("OpenRouter returned an empty response. Try another model.");if(!json)return output;try{return JSON.parse(output)}catch{const cleaned=output.replace(/^```(?:json)?/i,"").replace(/```$/i,"").trim();return JSON.parse(cleaned)}
+ }
+ const contents=[{role:"user",parts:[...parts,{text:instruction}]}],body={contents,generationConfig:{temperature:0.2,maxOutputTokens:8192}};if(json)body.generationConfig.responseMimeType="application/json";
+ const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;const response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});let data={};try{data=await response.json()}catch{}if(!response.ok)throw Error(data.error?.message||`Gemini API error ${response.status}`);const output=(data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("");if(!output)throw Error("AI returned an empty response. Try a smaller PDF or another model.");if(!json)return output;try{return JSON.parse(output)}catch{const cleaned=output.replace(/^```(?:json)?/i,"").replace(/```$/i,"").trim();return JSON.parse(cleaned)}
 }
 function toBase64(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(",")[1]);r.onerror=reject;r.readAsDataURL(file)})}
 async function analyzePDFs(){
