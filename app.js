@@ -8,6 +8,28 @@ function providerChanged(){const p=$("provider").value;if(p==="openrouter"){$("m
 function saveSettings(){const provider=$("provider").value;localStorage.setItem(SETTINGS,JSON.stringify({provider,key:$("apiKey").value.trim(),model:$("modelName").value.trim()||(provider==="openrouter"?"openrouter/free":"gemini-3.8-flash")}));$("statusPill").textContent="AI configured";alert("AI settings saved on this device.");}
 function init(){let s=settings();$("provider").value=s.provider||"openrouter";$("apiKey").value=s.key||"";providerChanged();$("modelName").value=s.model||(s.provider==="gemini"?"gemini-3.8-flash":"openrouter/free");renderHome();if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});}
 function show(id){document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));$(id).classList.add("active");if(id==="home")renderHome();}
+
+function openSubject(s){
+ subject=s;
+ $("subjectTitle").textContent=s;
+ filesSelected=[];
+ bank=loadStore().banks[s]||[];
+ $("pdfFiles").value="";
+ $("fileList").innerHTML="";
+ $("analysisStatus").textContent="";
+ $("analysisProgress").style.width="0";
+ $("prepareStatus").textContent="";
+ renderBank();
+ show("subject");
+}
+$("pdfFiles").addEventListener("change",e=>{
+ filesSelected=[...e.target.files].filter(f=>f.type==="application/pdf"||f.name.toLowerCase().endsWith(".pdf"));
+ $("fileList").innerHTML=filesSelected.map(f=>`<li>${esc(f.name)} (${(f.size/1048576).toFixed(1)} MB)</li>`).join("");
+});
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
 function getKey(){let k=settings().key;if(!k){alert("Add your AI provider API key in AI settings first.");show("settings");throw Error("Missing API key");}return k}
 async function gemini(parts,instruction,json=true){
  const cfg=settings(),key=getKey(),provider=cfg.provider||"gemini",model=cfg.model||(provider==="openrouter"?"openrouter/free":"gemini-3.8-flash");
